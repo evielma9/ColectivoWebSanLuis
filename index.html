@@ -1759,7 +1759,7 @@
                 const permiteWpPromo = promo.whatsappActivo !== false && col.whatsappActivo !== false;
                 const mensajeWp = encodeURIComponent(`Hola, vi su anuncio "${promo.titulo}" (${precioActualFmt} MXN) de ${nombreCol} en GoShopping San Luis R C. Me interesa más información.`);
 
-                const alturaImagenClase = mostrarInfo ? "h-36 sm:h-36" : "h-44 sm:h-52";
+                const alturaImagenClase = mostrarInfo ? "h-28 sm:h-36" : "h-44 sm:h-52";
 
                 const imgHtml = promo.imagen
                     ? `<div class="relative w-full ${alturaImagenClase} overflow-hidden bg-slate-100 cursor-pointer shrink-0" onclick="verDetallePromocion('${escaparAtributoJs(promoId)}')" title="Clic para ver imagen completa y detalles">
@@ -1776,7 +1776,7 @@
                                <i class="fa-solid fa-star text-amber-300"></i> Destacado
                            </span>
                            <i class="fa-solid fa-bullhorn text-lg sm:text-xl text-teal-300"></i>
-                           <span class="text-[9px] font-bold uppercase mt-0.5 text-slate-200">${mostrarInfo ? 'Ver Promoción' : escaparHtml(promo.titulo)}</span>
+                           <span class="text-[9px] font-bold uppercase mt-0.5 text-slate-200 px-1 text-center line-clamp-1">${mostrarInfo ? 'Ver Promoción' : escaparHtml(promo.titulo)}</span>
                        </div>`;
 
                 const btnWpHtml = permiteWpPromo
@@ -1785,25 +1785,36 @@
                        </a>`
                     : '';
 
+                const anteriorLimpioPromo = String(promo.precioAnterior ?? "").trim();
+                const precioAnteriorPromoHtml = anteriorLimpioPromo
+                    ? `<span class="text-[10px] font-semibold text-slate-400 line-through leading-none">${escaparHtml(formatearPrecioConSigno(anteriorLimpioPromo))}</span>`
+                    : '';
+
                 const bloqueInfoHtml = mostrarInfo ? `
-                    <div class="p-2 flex items-center gap-2 bg-white flex-1 cursor-pointer" onclick="verDetallePromocion('${escaparAtributoJs(promoId)}')" title="Ver detalles completos de la promoción">
-                        ${renderizarBloquePrecioTarjeta(promo.precio, promo.precioAnterior)}
-                        <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="p-2 flex flex-col justify-between gap-1 bg-white flex-1 min-w-0 cursor-pointer" onclick="verDetallePromocion('${escaparAtributoJs(promoId)}')" title="Ver detalles completos de la promoción">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="flex items-baseline justify-between gap-1 flex-wrap">
+                                <div class="flex items-baseline gap-1 min-w-0">
+                                    <span class="text-[#7A1C32] font-normal text-sm sm:text-base leading-none tracking-tight">${escaparHtml(precioActualFmt)}</span>
+                                    <span class="text-[8px] font-bold text-slate-500 uppercase">MXN</span>
+                                    ${precioAnteriorPromoHtml}
+                                </div>
+                            </div>
                             <h4 class="font-bold text-[11px] sm:text-xs text-[#0B2A4A] leading-tight line-clamp-1 group-hover:text-teal-800 transition" title="${escaparHtml(promo.titulo)}">${escaparHtml(promo.titulo)}</h4>
                             <p class="text-[10px] text-slate-500 line-clamp-1 leading-tight">${escaparHtml(promo.descripcion || '')}</p>
-                            <div class="flex items-center justify-between gap-1 pt-0.5">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-[10px] font-bold text-slate-700 truncate leading-tight" title="${escaparHtml(nombreCol)}">${escaparHtml(nombreCol)}</p>
-                                    ${ubicacionPromoHtml}
-                                </div>
-                                ${btnWpHtml}
+                        </div>
+                        <div class="flex items-center justify-between gap-1 pt-0.5 border-t border-slate-100">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[9px] sm:text-[10px] font-bold text-slate-700 truncate leading-tight" title="${escaparHtml(nombreCol)}">${escaparHtml(nombreCol)}</p>
+                                ${ubicacionPromoHtml}
                             </div>
+                            ${btnWpHtml}
                         </div>
                     </div>
                 ` : '';
 
                 return `
-                    <div class="h-full bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between group">
+                    <div class="h-full min-w-0 bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between group">
                         ${imgHtml}
                         ${bloqueInfoHtml}
                     </div>
@@ -1818,7 +1829,7 @@
                         </span>
                         <span class="text-[10px] font-semibold text-slate-500">Toca para ver detalles</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch">
+                    <div class="grid grid-cols-2 gap-2 items-stretch">
                         ${tarjetasHtml}
                     </div>
                 </div>
