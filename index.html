@@ -58,6 +58,27 @@
             height: 100%;
             scroll-snap-align: start;
         }
+        /* Carrusel horizontal para promociones destacadas superiores (2 visibles por defecto) */
+        .promo-top-carousel {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        .promo-top-carousel::-webkit-scrollbar {
+            display: none;
+        }
+        .promo-top-carousel {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .promo-top-slide {
+            flex: 0 0 calc(50% - 0.25rem);
+            min-width: calc(50% - 0.25rem);
+            scroll-snap-align: start;
+        }
     </style>
 </head>
 <body class="bg-white text-slate-800 min-h-screen flex flex-col">
@@ -1342,7 +1363,10 @@
         document.addEventListener("DOMContentLoaded", () => {
             registrarYMostrarVisitas();
             configurarArrastreFiltrosPC();
-            window.addEventListener("resize", actualizarFlechasFiltros);
+            window.addEventListener("resize", () => {
+                actualizarFlechasFiltros();
+                actualizarFlechasPromosTop();
+            });
             cargarDatosFirebase();
         });
 
@@ -1709,6 +1733,72 @@
             document.getElementById("modalDetalle").classList.remove("hidden");
         }
 
+        function desplazarCarruselPromosTop(direccion) {
+            const track = document.getElementById("trackPromosTop");
+            if (!track) return;
+            const distancia = track.clientWidth;
+            track.scrollBy({ left: direccion * distancia, behavior: "smooth" });
+        }
+
+        function actualizarFlechasPromosTop() {
+            const track = document.getElementById("trackPromosTop");
+            const btnIzq = document.getElementById("btnPromoTopIzq");
+            const btnDer = document.getElementById("btnPromoTopDer");
+            if (!track || !btnIzq || !btnDer) return;
+
+            const hayMas = track.scrollWidth > track.clientWidth + 6;
+            if (!hayMas) {
+                btnIzq.classList.add("hidden");
+                btnDer.classList.add("hidden");
+                return;
+            }
+
+            const alInicio = track.scrollLeft <= 6;
+            const alFinal = track.scrollLeft + track.clientWidth >= track.scrollWidth - 6;
+
+            btnIzq.classList.toggle("hidden", alInicio);
+            btnDer.classList.toggle("hidden", alFinal);
+        }
+
+        function configurarArrastrePromosTopPC() {
+            const slider = document.getElementById("trackPromosTop");
+            if (!slider) return;
+
+            let isDown = false;
+            let startX = 0;
+            let scrollLeft = 0;
+            let moved = false;
+
+            slider.addEventListener("mousedown", (e) => {
+                isDown = true;
+                moved = false;
+                startX = e.pageX - slider.offsetLeft;
+                scrollLeft = slider.scrollLeft;
+            });
+
+            slider.addEventListener("mouseleave", () => { isDown = false; });
+            slider.addEventListener("mouseup", () => {
+                isDown = false;
+                setTimeout(() => { moved = false; }, 50);
+            });
+
+            slider.addEventListener("mousemove", (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - slider.offsetLeft;
+                const walk = (x - startX) * 1.4;
+                if (Math.abs(walk) > 5) moved = true;
+                slider.scrollLeft = scrollLeft - walk;
+            });
+
+            slider.addEventListener("click", (e) => {
+                if (moved) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                }
+            }, true);
+        }
+
         function renderizarPromocionAleatoria() {
             const contenedor = document.getElementById("contenedorPromoAleatoria");
             if (!contenedor) return;
@@ -1721,20 +1811,20 @@
                 return;
             }
 
-            let seleccionadas = promosAleatoriasSeleccionadasIds
-                .map(id => activasAnunciantes.find(item => item.id === id))
-                .filter(Boolean)
-                .slice(0, 2);
+            const activasMap = new Map(activasAnunciantes.map(item => [item.id, item]));
+            let ordenadas = promosAleatoriasSeleccionadasIds
+                .map(id => activasMap.get(id))
+                .filter(Boolean);
 
-            if (seleccionadas.length < 2 && seleccionadas.length < activasAnunciantes.length) {
-                const idsYaElegidos = new Set(seleccionadas.map(item => item.id));
-                const restantes = mezclarArrayAleatorio(activasAnunciantes.filter(item => !idsYaElegidos.has(item.id)));
-                seleccionadas = seleccionadas.concat(restantes.slice(0, 2 - seleccionadas.length));
-            }
+            const idsYaElegidos = new Set(ordenadas.map(item => item.id));
+            const nuevasAleatorias = mezclarArrayAleatorio(
+                activasAnunciantes.filter(item => !idsYaElegidos.has(item.id))
+            );
 
-            promosAleatoriasSeleccionadasIds = seleccionadas.map(item => item.id);
+            ordenadas = [...ordenadas, ...nuevasAleatorias];
+            promosAleatoriasSeleccionadasIds = ordenadas.map(item => item.id);
 
-            const tarjetasHtml = seleccionadas.map(({ id: promoId, promo, col }) => {
+            const tarjetasHtml = ordenadas.map(({ id: promoId, promo, col }) => {
                 const tipoNegocio = col.tipoNegocio || 'Servicio';
                 const nombreCol = `${tipoNegocio}: ${col.nombre}`;
                 const mostrarInfo = promo.mostrarInfo !== false;
@@ -1763,7 +1853,7 @@
 
                 const imgHtml = promo.imagen
                     ? `<div class="relative w-full ${alturaImagenClase} overflow-hidden bg-slate-100 cursor-pointer shrink-0" onclick="verDetallePromocion('${escaparAtributoJs(promoId)}')" title="Clic para ver imagen completa y detalles">
-                           <img src="${escaparHtml(promo.imagen)}" alt="${escaparHtml(promo.titulo)}" class="block w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                           <img src="${escaparHtml(promo.imagen)}" alt="${escaparHtml(promo.titulo)}" class="block w-full h-full object-cover group-hover:scale-105 transition duration-300 pointer-events-none">
                            <span class="absolute top-1.5 left-1.5 bg-[#0B2A4A]/95 backdrop-blur-xs text-teal-300 border border-teal-400/30 text-[8px] px-1.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider inline-flex items-center gap-1 shadow-xs">
                                <i class="fa-solid fa-star text-amber-400"></i> Destacado
                            </span>
@@ -1814,12 +1904,17 @@
                 ` : '';
 
                 return `
-                    <div class="h-full min-w-0 bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between group">
+                    <div class="promo-top-slide h-full min-w-0 bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between group">
                         ${imgHtml}
                         ${bloqueInfoHtml}
                     </div>
                 `;
             }).join('');
+
+            const hayMasDeDos = ordenadas.length > 2;
+            const indicadorDeslizarHtml = hayMasDeDos
+                ? `<span class="text-[10px] font-bold text-teal-700 inline-flex items-center gap-1"><i class="fa-solid fa-arrows-left-right"></i> Desliza (${ordenadas.length})</span>`
+                : `<span class="text-[10px] font-semibold text-slate-500">Toca para ver detalles</span>`;
 
             contenedor.innerHTML = `
                 <div class="space-y-1.5">
@@ -1827,14 +1922,24 @@
                         <span class="text-[10px] sm:text-[11px] font-extrabold text-[#0B2A4A] uppercase tracking-wider flex items-center gap-1.5">
                             <i class="fa-solid fa-gift text-rose-600"></i> Anuncios y Ofertas de Temporada
                         </span>
-                        <span class="text-[10px] font-semibold text-slate-500">Toca para ver detalles</span>
+                        ${indicadorDeslizarHtml}
                     </div>
-                    <div class="grid grid-cols-2 gap-2 items-stretch">
-                        ${tarjetasHtml}
+                    <div class="relative group/promos">
+                        <button type="button" id="btnPromoTopIzq" onclick="desplazarCarruselPromosTop(-1)" aria-label="Ver anuncios anteriores" class="hidden absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-[#0B2A4A]/85 hover:bg-[#0B2A4A] text-white shadow-md flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <div id="trackPromosTop" onscroll="actualizarFlechasPromosTop()" class="promo-top-carousel items-stretch cursor-grab active:cursor-grabbing select-none">
+                            ${tarjetasHtml}
+                        </div>
+                        <button type="button" id="btnPromoTopDer" onclick="desplazarCarruselPromosTop(1)" aria-label="Ver más anuncios" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-[#0B2A4A]/85 hover:bg-[#0B2A4A] text-teal-300 shadow-md flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
                     </div>
                 </div>
             `;
             contenedor.classList.remove("hidden");
+            configurarArrastrePromosTopPC();
+            requestAnimationFrame(actualizarFlechasPromosTop);
         }
 
         function abrirModalContactoAdmin() {
@@ -3372,7 +3477,7 @@
             db.ref(`promociones/${id}`).set(promoData).then(() => {
                 promocionesGlobal[id] = promoData;
                 if (esCuentaSoloPromociones(colectivo) && !promosAleatoriasSeleccionadasIds.includes(id)) {
-                    promosAleatoriasSeleccionadasIds = [id, ...promosAleatoriasSeleccionadasIds].slice(0, 2);
+                    promosAleatoriasSeleccionadasIds = [id, ...promosAleatoriasSeleccionadasIds];
                 }
                 cerrarModalFormPromo();
                 renderizarMisPromos();
@@ -4620,3 +4725,4 @@
     </script>
 </body>
 </html>
+El archivo
