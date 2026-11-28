@@ -1759,11 +1759,11 @@
                 const permiteWpPromo = promo.whatsappActivo !== false && col.whatsappActivo !== false;
                 const mensajeWp = encodeURIComponent(`Hola, vi su anuncio "${promo.titulo}" (${precioActualFmt} MXN) de ${nombreCol} en GoShopping San Luis R C. Me interesa más información.`);
 
-                const alturaImagenClase = mostrarInfo ? "h-24 sm:h-32" : "h-40 sm:h-52 flex-1";
+                const alturaImagenClase = mostrarInfo ? "h-36 sm:h-36" : "h-44 sm:h-52";
 
                 const imgHtml = promo.imagen
                     ? `<div class="relative w-full ${alturaImagenClase} overflow-hidden bg-slate-100 cursor-pointer shrink-0" onclick="verDetallePromocion('${escaparAtributoJs(promoId)}')" title="Clic para ver imagen completa y detalles">
-                           <img src="${escaparHtml(promo.imagen)}" loading="lazy" decoding="async" alt="${escaparHtml(promo.titulo)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                           <img src="${escaparHtml(promo.imagen)}" alt="${escaparHtml(promo.titulo)}" class="block w-full h-full object-cover group-hover:scale-105 transition duration-300">
                            <span class="absolute top-1.5 left-1.5 bg-[#0B2A4A]/95 backdrop-blur-xs text-teal-300 border border-teal-400/30 text-[8px] px-1.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider inline-flex items-center gap-1 shadow-xs">
                                <i class="fa-solid fa-star text-amber-400"></i> Destacado
                            </span>
@@ -1818,7 +1818,7 @@
                         </span>
                         <span class="text-[10px] font-semibold text-slate-500">Toca para ver detalles</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 items-stretch">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch">
                         ${tarjetasHtml}
                     </div>
                 </div>
@@ -3360,6 +3360,9 @@
             };
             db.ref(`promociones/${id}`).set(promoData).then(() => {
                 promocionesGlobal[id] = promoData;
+                if (esCuentaSoloPromociones(colectivo) && !promosAleatoriasSeleccionadasIds.includes(id)) {
+                    promosAleatoriasSeleccionadasIds = [id, ...promosAleatoriasSeleccionadasIds].slice(0, 2);
+                }
                 cerrarModalFormPromo();
                 renderizarMisPromos();
                 renderizarPromocionAleatoria();
