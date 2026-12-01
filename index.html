@@ -890,6 +890,17 @@
                         </div>
                     </div>
 
+                    <!-- TOP 15 ARTÍCULOS MÁS VISTOS GLOBAL (ADMIN) -->
+                    <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3 space-y-2">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 border-b border-slate-200 pb-1.5">
+                            <h4 class="font-bold text-[#0B2A4A] text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-ranking-star text-amber-500"></i> Top 15 Artículos Más Vistos (Global)
+                            </h4>
+                            <span class="text-[10px] text-slate-500 font-semibold">Negocio, vistas y consultas por WhatsApp</span>
+                        </div>
+                        <div id="listaTop15ProductosAdmin" class="divide-y divide-slate-200/70 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+
                     <div id="listaColectivosAdmin" class="divide-y divide-slate-200 border-t border-slate-200"></div>
                 </div>
 
@@ -2980,15 +2991,18 @@
             if (!colectivoActualId) return;
             const datosCol = estadisticasGlobal[colectivoActualId] || {};
             const visitasObj = datosCol.visitas || {};
+            const whatsappObj = datosCol.whatsapp || {};
 
             const fechaInicio = document.getElementById("statsFechaInicio").value;
             const fechaFin = document.getElementById("statsFechaFin").value;
 
             const conteoVisitas = {};
+            const conteoWhatsapp = {};
             Object.keys(productosGlobal).forEach(prodId => {
                 const p = productosGlobal[prodId];
                 if (p && p.colectivoId === colectivoActualId) {
                     conteoVisitas[prodId] = 0;
+                    conteoWhatsapp[prodId] = 0;
                 }
             });
 
@@ -3001,14 +3015,24 @@
                 }
             });
 
+            Object.keys(whatsappObj).forEach(k => {
+                const reg = whatsappObj[k];
+                if (reg && reg.itemId && conteoWhatsapp[reg.itemId] !== undefined) {
+                    if (fechaInicio && reg.fecha < fechaInicio) return;
+                    if (fechaFin && reg.fecha > fechaFin) return;
+                    conteoWhatsapp[reg.itemId]++;
+                }
+            });
+
             const arrayProd = Object.keys(conteoVisitas).map(prodId => ({
                 id: prodId,
                 titulo: productosGlobal[prodId] ? productosGlobal[prodId].titulo : 'Artículo',
-                visitas: conteoVisitas[prodId]
+                visitas: conteoVisitas[prodId],
+                whatsapp: conteoWhatsapp[prodId] || 0
             }));
 
-            const masOrdenados = [...arrayProd].sort((a, b) => b.visitas - a.visitas);
-            const menosOrdenados = [...arrayProd].sort((a, b) => a.visitas - b.visitas);
+            const masOrdenados = [...arrayProd].sort((a, b) => b.visitas - a.visitas || b.whatsapp - a.whatsapp);
+            const menosOrdenados = [...arrayProd].sort((a, b) => a.visitas - b.visitas || a.whatsapp - b.whatsapp);
 
             const top10Mas = masOrdenados.slice(0, 10);
             const top10Menos = menosOrdenados.slice(0, 10);
@@ -3018,7 +3042,10 @@
                 htmlMas += `
                     <div class="flex justify-between items-center py-1.5 px-1 gap-2">
                         <span class="truncate font-medium text-slate-800"><strong class="text-teal-800 mr-1">${index + 1}.</strong> ${escaparHtml(item.titulo)}</span>
-                        <span class="text-teal-900 font-bold text-[11px] shrink-0">${item.visitas} visitas</span>
+                        <div class="flex items-center gap-2 shrink-0 text-[11px] font-bold">
+                            <span class="text-[#0B2A4A]"><i class="fa-solid fa-eye text-slate-400 mr-0.5"></i>${item.visitas}</span>
+                            <span class="text-teal-700"><i class="fa-brands fa-whatsapp mr-0.5"></i>${item.whatsapp}</span>
+                        </div>
                     </div>
                 `;
             });
@@ -3029,11 +3056,69 @@
                 htmlMenos += `
                     <div class="flex justify-between items-center py-1.5 px-1 gap-2">
                         <span class="truncate font-medium text-slate-800"><strong class="text-slate-500 mr-1">${index + 1}.</strong> ${escaparHtml(item.titulo)}</span>
-                        <span class="text-slate-600 font-bold text-[11px] shrink-0">${item.visitas} visitas</span>
+                        <div class="flex items-center gap-2 shrink-0 text-[11px] font-bold">
+                            <span class="text-slate-600"><i class="fa-solid fa-eye text-slate-400 mr-0.5"></i>${item.visitas}</span>
+                            <span class="text-teal-700"><i class="fa-brands fa-whatsapp mr-0.5"></i>${item.whatsapp}</span>
+                        </div>
                     </div>
                 `;
             });
             document.getElementById("listaTopMenosConsultados").innerHTML = htmlMenos || '<p class="text-slate-400 italic text-center py-2">Sin registros aún.</p>';
+
+            renderizarEstadisticasPromocionesColectivo();
+        }
+
+        function renderizarEstadisticasPromocionesColectivo() {
+            const contenedorStats = document.getElementById("contenidoEstadisticasPanel");
+            if (!contenedorStats || !colectivoActualId) return;
+
+            let bloquePromos = document.getElementById("bloqueStatsPromocionesColectivo");
+            if (!bloquePromos) {
+                bloquePromos = document.createElement("div");
+                bloquePromos.id = "bloqueStatsPromocionesColectivo";
+                bloquePromos.className = "space-y-2 pt-2 border-t border-slate-200 text-xs";
+                contenedorStats.appendChild(bloquePromos);
+            }
+
+            const promosDelNegocio = Object.keys(promocionesGlobal)
+                .filter(pid => promocionesGlobal[pid] && promocionesGlobal[pid].colectivoId === colectivoActualId)
+                .map(pid => {
+                    const promo = promocionesGlobal[pid];
+                    const metricas = obtenerMetricasItem(pid);
+                    return {
+                        id: pid,
+                        titulo: promo.titulo || "Promoción",
+                        fechaInicio: promo.fechaInicio || "",
+                        fechaFin: promo.fechaFin || "",
+                        vistas: metricas.vistas,
+                        whatsapp: metricas.whatsapp
+                    };
+                })
+                .sort((a, b) => b.vistas - a.vistas || b.whatsapp - a.whatsapp);
+
+            const filasHtml = promosDelNegocio.length > 0
+                ? promosDelNegocio.map((pr, idx) => `
+                    <div class="flex justify-between items-center py-1.5 px-1 gap-2">
+                        <div class="min-w-0 flex-1">
+                            <span class="truncate font-semibold text-slate-800 block"><strong class="text-amber-600 mr-1">${idx + 1}.</strong> ${escaparHtml(pr.titulo)}</span>
+                            ${(pr.fechaInicio || pr.fechaFin) ? `<span class="text-[10px] text-slate-400 block">Vigencia: ${escaparHtml(pr.fechaInicio)} al ${escaparHtml(pr.fechaFin)}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0 text-[11px] font-bold">
+                            <span class="text-[#0B2A4A] bg-slate-100 px-2 py-0.5 rounded"><i class="fa-solid fa-eye text-amber-600 mr-1"></i>${pr.vistas} visitas</span>
+                            <span class="text-teal-800 bg-teal-50 px-2 py-0.5 rounded"><i class="fa-brands fa-whatsapp text-teal-600 mr-1"></i>${pr.whatsapp}</span>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-400 italic text-center py-2">No tienes promociones registradas aún.</p>';
+
+            bloquePromos.innerHTML = `
+                <h5 class="font-bold text-[#0B2A4A] flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+                    <i class="fa-solid fa-bullhorn text-amber-500"></i> Estadísticas de tus Promociones (Veces que entraron a verlas)
+                </h5>
+                <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto pr-1">
+                    ${filasHtml}
+                </div>
+            `;
         }
 
         function toggleMostrarDireccion() {
@@ -4518,6 +4603,88 @@
                 `;
             });
             lista.innerHTML = html || '<p class="text-center text-slate-400 text-xs py-4">No hay negocios registrados aún.</p>';
+            renderizarTop15ProductosAdmin();
+        }
+
+        function renderizarTop15ProductosAdmin() {
+            const contenedor = document.getElementById("listaTop15ProductosAdmin");
+            if (!contenedor) return;
+
+            const fechaInicio = document.getElementById("adminFechaInicio")?.value || "";
+            const fechaFin = document.getElementById("adminFechaFin")?.value || "";
+
+            const conteoVisitas = {};
+            const conteoWhatsapp = {};
+
+            Object.keys(productosGlobal).forEach(prodId => {
+                if (productosGlobal[prodId]) {
+                    conteoVisitas[prodId] = 0;
+                    conteoWhatsapp[prodId] = 0;
+                }
+            });
+
+            Object.keys(estadisticasGlobal).forEach(colId => {
+                const statsCol = estadisticasGlobal[colId] || {};
+                const visitasObj = statsCol.visitas || {};
+                const whatsappObj = statsCol.whatsapp || {};
+
+                Object.keys(visitasObj).forEach(k => {
+                    const reg = visitasObj[k];
+                    if (!reg || !reg.itemId || conteoVisitas[reg.itemId] === undefined) return;
+                    if (fechaInicio && reg.fecha && reg.fecha < fechaInicio) return;
+                    if (fechaFin && reg.fecha && reg.fecha > fechaFin) return;
+                    conteoVisitas[reg.itemId]++;
+                });
+
+                Object.keys(whatsappObj).forEach(k => {
+                    const reg = whatsappObj[k];
+                    if (!reg || !reg.itemId || conteoWhatsapp[reg.itemId] === undefined) return;
+                    if (fechaInicio && reg.fecha && reg.fecha < fechaInicio) return;
+                    if (fechaFin && reg.fecha && reg.fecha > fechaFin) return;
+                    conteoWhatsapp[reg.itemId]++;
+                });
+            });
+
+            const ranking = Object.keys(conteoVisitas).map(prodId => {
+                const prod = productosGlobal[prodId] || {};
+                const col = catGlobal.find(c => c.id === prod.colectivoId);
+                const nombreNegocio = col ? col.nombre : "Negocio sin asignar";
+                return {
+                    id: prodId,
+                    titulo: prod.titulo || "Artículo sin título",
+                    negocio: nombreNegocio,
+                    vistas: conteoVisitas[prodId] || 0,
+                    whatsapp: conteoWhatsapp[prodId] || 0
+                };
+            })
+            .sort((a, b) => b.vistas - a.vistas || b.whatsapp - a.whatsapp)
+            .slice(0, 15);
+
+            if (ranking.length === 0) {
+                contenedor.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-2">No hay artículos registrados todavía.</p>';
+                return;
+            }
+
+            contenedor.innerHTML = ranking.map((item, idx) => `
+                <div class="py-1.5 px-1 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-slate-900 truncate">
+                            <span class="text-teal-700 mr-1">${idx + 1}.</span>${escaparHtml(item.titulo)}
+                        </p>
+                        <p class="text-[10px] text-slate-500 truncate">
+                            <i class="fa-solid fa-store text-slate-400 mr-1"></i>${escaparHtml(item.negocio)}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 text-[11px] font-bold">
+                        <span class="bg-white border border-slate-200 text-[#0B2A4A] px-2 py-0.5 rounded-md" title="Veces visto">
+                            <i class="fa-solid fa-eye text-amber-500 mr-1"></i>${item.vistas}
+                        </span>
+                        <span class="bg-teal-50 border border-teal-200 text-teal-800 px-2 py-0.5 rounded-md" title="Consultas por WhatsApp">
+                            <i class="fa-brands fa-whatsapp text-teal-600 mr-1"></i>${item.whatsapp}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function cambiarTipoPlanColectivoAdmin(colId, nuevoPlan) {
