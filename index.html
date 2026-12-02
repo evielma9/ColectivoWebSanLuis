@@ -239,15 +239,36 @@
             <!-- PROMOCIONES DE LAS COMPAÑÍAS QUE SOLO SE ANUNCIAN -->
             <div id="contenedorPromoAleatoria" class="hidden"></div>
 
-            <!-- BUSCADOR INDEPENDIENTE -->
-            <div class="flex items-center bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-2xl shadow-2xs focus-within:bg-white focus-within:border-orange-500/50 focus-within:ring-2 focus-within:ring-orange-500/20 transition">
-                <div class="w-7 h-7 rounded-lg bg-orange-600 text-white flex items-center justify-center mr-2.5 shrink-0 shadow-2xs">
-                    <i class="fa-solid fa-magnifying-glass text-xs text-white"></i>
+            <!-- BUSCADOR CON FILTRO POR NEGOCIO A LA IZQUIERDA Y ORDEN POR PRECIO A LA DERECHA -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <!-- Filtro por Negocio (Izquierda) -->
+                <div class="flex items-center bg-slate-50 border border-slate-200 px-2.5 py-2 rounded-2xl shadow-2xs focus-within:bg-white focus-within:border-teal-600/50 focus-within:ring-2 focus-within:ring-teal-600/20 transition shrink-0">
+                    <i class="fa-solid fa-store text-teal-700 text-xs mr-1.5 shrink-0"></i>
+                    <select id="filtroNegocioSelect" onchange="filtrarProductos()" aria-label="Filtrar por negocio" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer w-full sm:max-w-[175px] truncate">
+                        <option value="Todos">Todos los negocios</option>
+                    </select>
                 </div>
-                <input type="text" id="inputBuscar" oninput="filtrarProductos(); registrarBusquedaUsuario(); actualizarBotonLimpiarBusqueda();" placeholder="¿Qué buscas hoy? Artículo, regalo, servicio..." class="w-full py-0.5 bg-transparent text-base sm:text-sm font-medium focus:outline-none text-slate-900 placeholder-slate-500">
-                <button type="button" id="btnLimpiarBusqueda" onclick="limpiarBusquedaRapida()" class="hidden text-slate-400 hover:text-rose-600 px-1.5 transition" title="Limpiar búsqueda">
-                    <i class="fa-solid fa-circle-xmark text-base"></i>
-                </button>
+
+                <!-- Buscador de texto (Centro) -->
+                <div class="flex-1 flex items-center bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-2xl shadow-2xs focus-within:bg-white focus-within:border-orange-500/50 focus-within:ring-2 focus-within:ring-orange-500/20 transition">
+                    <div class="w-7 h-7 rounded-lg bg-orange-600 text-white flex items-center justify-center mr-2.5 shrink-0 shadow-2xs">
+                        <i class="fa-solid fa-magnifying-glass text-xs text-white"></i>
+                    </div>
+                    <input type="text" id="inputBuscar" oninput="filtrarProductos(); registrarBusquedaUsuario(); actualizarBotonLimpiarBusqueda();" placeholder="¿Qué buscas hoy? Artículo, regalo, servicio..." class="w-full py-0.5 bg-transparent text-base sm:text-sm font-medium focus:outline-none text-slate-900 placeholder-slate-500">
+                    <button type="button" id="btnLimpiarBusqueda" onclick="limpiarBusquedaRapida()" class="hidden text-slate-400 hover:text-rose-600 px-1.5 transition" title="Limpiar búsqueda">
+                        <i class="fa-solid fa-circle-xmark text-base"></i>
+                    </button>
+                </div>
+
+                <!-- Ordenar por Precio (Derecha) -->
+                <div class="flex items-center bg-slate-50 border border-slate-200 px-2.5 py-2 rounded-2xl shadow-2xs focus-within:bg-white focus-within:border-teal-600/50 focus-within:ring-2 focus-within:ring-teal-600/20 transition shrink-0">
+                    <i class="fa-solid fa-arrow-up-wide-short text-[#7A1C32] text-xs mr-1.5 shrink-0"></i>
+                    <select id="ordenPrecioSelect" onchange="filtrarProductos()" aria-label="Ordenar por precio" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer w-full sm:w-auto">
+                        <option value="relevancia">Ordenar: Por defecto</option>
+                        <option value="menor">Precio: Menor a mayor</option>
+                        <option value="mayor">Precio: Mayor a menor</option>
+                    </select>
+                </div>
             </div>
 
             <!-- ÁREA AZUL DINÁMICA PARA LOS FILTROS / CATEGORÍAS (SOLO TEXTOS DESLIZABLES EN CELL Y PC) -->
@@ -1246,6 +1267,35 @@
             return `$${limpio}`;
         }
 
+        function obtenerValorNumericoPrecio(valor) {
+            const limpio = String(valor ?? "").replace(/[^0-9.]/g, "");
+            const num = parseFloat(limpio);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function actualizarSelectFiltroNegocios() {
+            const select = document.getElementById("filtroNegocioSelect");
+            if (!select) return;
+
+            const valorActual = select.value || "Todos";
+            const negociosActivos = catGlobal
+                .filter(col => col && col.activo !== false && !esCuentaSoloPromociones(col))
+                .sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" }));
+
+            let opcionesHtml = `<option value="Todos">Todos los negocios</option>`;
+            negociosActivos.forEach(col => {
+                const etiqueta = `${col.nombre} (${col.tipoNegocio || 'Colectivo'})`;
+                opcionesHtml += `<option value="${escaparHtml(col.id)}">${escaparHtml(etiqueta)}</option>`;
+            });
+
+            select.innerHTML = opcionesHtml;
+            if (negociosActivos.some(c => c.id === valorActual)) {
+                select.value = valorActual;
+            } else {
+                select.value = "Todos";
+            }
+        }
+
         function renderizarBloquePrecioTarjeta(precioActual, precioAnterior, extraClasses = "") {
             const actualFmt = escaparHtml(formatearPrecioConSigno(precioActual));
             const anteriorLimpio = String(precioAnterior ?? "").trim();
@@ -1614,6 +1664,7 @@
                 }
 
                 inicializarCategoriasUI();
+                actualizarSelectFiltroNegocios();
                 actualizarSelectTiposNegocioAdmin();
                 renderizarPromocionAleatoria();
                 filtrarProductos(mantenerLimite);
@@ -2147,9 +2198,10 @@
         function renderizarPromociones() {
             const grid = document.getElementById("gridPromociones");
             const txtBuscar = document.getElementById("inputBuscar").value.toLowerCase().trim();
-            let html = "";
-            let count = 0;
+            const negocioSeleccionado = document.getElementById("filtroNegocioSelect")?.value || "Todos";
+            const ordenPrecio = document.getElementById("ordenPrecioSelect")?.value || "relevancia";
             const hoyStr = obtenerFechaLocalISO();
+            const promosFiltradas = [];
 
             Object.keys(promocionesGlobal).forEach(promoId => {
                 const promo = promocionesGlobal[promoId];
@@ -2159,6 +2211,7 @@
                 if (!col || col.activo === false) return;
 
                 if (esCuentaSoloPromociones(col)) return;
+                if (negocioSeleccionado !== "Todos" && promo.colectivoId !== negocioSeleccionado) return;
 
                 if (promo.fechaInicio && promo.fechaFin) {
                     if (hoyStr < promo.fechaInicio || hoyStr > promo.fechaFin) {
@@ -2176,6 +2229,19 @@
                     if (!matchTitulo && !matchDesc && !matchNegocio) return;
                 }
 
+                promosFiltradas.push({ promoId, promo, col, tipoNegocio, nombreCol });
+            });
+
+            if (ordenPrecio === "menor") {
+                promosFiltradas.sort((a, b) => obtenerValorNumericoPrecio(a.promo.precio) - obtenerValorNumericoPrecio(b.promo.precio));
+            } else if (ordenPrecio === "mayor") {
+                promosFiltradas.sort((a, b) => obtenerValorNumericoPrecio(b.promo.precio) - obtenerValorNumericoPrecio(a.promo.precio));
+            }
+
+            let html = "";
+            const count = promosFiltradas.length;
+
+            promosFiltradas.forEach(({ promoId, promo, col, tipoNegocio, nombreCol }) => {
                 const mostrarDir = col.mostrarDireccion !== false;
                 
                 let infoEnvioHtml = '';
@@ -2191,8 +2257,6 @@
                 const wpCol = col.whatsapp;
                 const permiteWpPromo = promo.whatsappActivo !== false && col.whatsappActivo !== false;
                 const mensajeWp = encodeURIComponent(`Hola, me interesa la promoción "${promo.titulo}" (${precioActualFmt} MXN) ofrecida por ${nombreCol} en GoShopping San Luis R C. ¿Está disponible?`);
-
-                count++;
                 const imgHtml = promo.imagen
                     ? `<div class="relative h-28 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer shrink-0 flex items-center justify-center" onclick="verDetallePromocion('${escaparAtributoJs(promoId)}')">
                            <img src="${escaparHtml(promo.imagen)}" alt="${escaparHtml(promo.titulo)}" class="w-full h-full object-contain hover:scale-105 transition duration-300" title="Clic para ver detalles">
@@ -2287,6 +2351,8 @@
             const grid = document.getElementById("gridProductos");
             const contenedorVerMas = document.getElementById("contenedorVerMasProductos");
             const txtBuscar = document.getElementById("inputBuscar").value.toLowerCase().trim();
+            const negocioSeleccionado = document.getElementById("filtroNegocioSelect")?.value || "Todos";
+            const ordenPrecio = document.getElementById("ordenPrecioSelect")?.value || "relevancia";
             
             const filtrados = [];
 
@@ -2297,6 +2363,7 @@
                 const col = catGlobal.find(c => c.id === p.colectivoId);
                 if (!col || col.activo === false) return;
                 if (esCuentaSoloPromociones(col)) return;
+                if (negocioSeleccionado !== "Todos" && p.colectivoId !== negocioSeleccionado) return;
 
                 const tipoNegocio = col.tipoNegocio || 'Colectivo';
                 const nombreCol = `${tipoNegocio}: ${col.nombre}`;
@@ -2316,6 +2383,12 @@
 
                 filtrados.push({ prodId, p, col, nombreCol });
             });
+
+            if (ordenPrecio === "menor") {
+                filtrados.sort((a, b) => obtenerValorNumericoPrecio(a.p.precio) - obtenerValorNumericoPrecio(b.p.precio));
+            } else if (ordenPrecio === "mayor") {
+                filtrados.sort((a, b) => obtenerValorNumericoPrecio(b.p.precio) - obtenerValorNumericoPrecio(a.p.precio));
+            }
 
             const totalFiltrados = filtrados.length;
             const visibles = filtrados.slice(0, limiteArticulosMostrados);
