@@ -698,13 +698,13 @@
                         <select id="prodCategoria" required class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-xs"></select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Costo Envío</label>
-                        <input type="text" id="prodEnvio" required placeholder="Ej. 50 o Gratis" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-xs">
+                        <label class="block font-semibold text-slate-700 mb-1">Costo Envío <span class="text-[10px] font-normal text-slate-400">(Opcional)</span></label>
+                        <input type="text" id="prodEnvio" placeholder="Ej. 50 o Gratis" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-xs">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Precio Anterior ($ MXN) <span class="text-[10px] font-normal text-slate-400">(Opcional - saldrá tachado)</span></label>
+                        <label class="block font-semibold text-slate-700 mb-1">Precio Anterior ($ MXN) <span class="text-[10px] font-normal text-slate-400">(Opcional)</span></label>
                         <input type="text" id="prodPrecioAnterior" placeholder="Ej. 350" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-xs">
                     </div>
                     <div>
@@ -768,9 +768,9 @@
                         <input type="date" id="promoFechaFin" required class="w-full p-2 border rounded-lg outline-none">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Precio Anterior ($ MXN) <span class="text-[10px] font-normal text-slate-400">(Opcional - tachado)</span></label>
+                        <label class="block font-semibold text-slate-700 mb-1">Precio Anterior ($ MXN) <span class="text-[10px] font-normal text-slate-400">(Opcional)</span></label>
                         <input type="text" id="promoPrecioAnterior" placeholder="Ej. 280" class="w-full p-2 border rounded-lg outline-none">
                     </div>
                     <div>
@@ -1182,23 +1182,23 @@
         </div>
     </div>
 
-    <!-- MODAL AMPLIAR FOTO (TAMAÑO REAL Y AJUSTABLE) -->
-    <div id="modalAmpliarFoto" class="fixed inset-0 bg-slate-950/95 hidden z-50 overflow-auto p-4" onclick="cerrarAmpliarFoto()">
+    <!-- MODAL AMPLIAR FOTO (PANTALLA COMPLETA Y TAMAÑO REAL) -->
+    <div id="modalAmpliarFoto" class="fixed inset-0 bg-slate-950/95 hidden z-50 overflow-auto p-3 sm:p-6" onclick="cerrarAmpliarFoto()">
         <!-- Barra superior fija con controles -->
         <div class="fixed top-4 right-4 z-50 flex items-center gap-2" onclick="event.stopPropagation()">
             <button type="button" id="btnToggleZoomFoto" onclick="alternarTamanoRealFoto()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-compress"></i> Ajustar a pantalla
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Tamaño original (100%)
             </button>
             <button type="button" onclick="cerrarAmpliarFoto()" class="text-white text-xl font-bold bg-black/70 hover:bg-black w-10 h-10 rounded-full flex items-center justify-center transition shadow-lg" title="Cerrar">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
-        <!-- Contenedor centrado que permite scroll horizontal y vertical cuando la imagen es grande -->
-        <div class="min-h-full min-w-full flex flex-col items-center justify-center py-10">
-            <img id="imagenAmpliadaSrc" src="" onclick="event.stopPropagation(); alternarTamanoRealFoto();" class="max-w-none max-h-none w-auto h-auto rounded-lg shadow-2xl border border-slate-700 cursor-zoom-out" title="Clic en la imagen para alternar tamaño">
-            <p id="lblInfoZoomFoto" class="text-slate-300 text-xs mt-3 bg-black/70 px-3.5 py-1.5 rounded-full sticky bottom-4">
-                <i class="fa-solid fa-up-right-and-down-left-from-center mr-1 text-teal-400"></i> Mostrando a tamaño real (100%) • Desliza para recorrer o clic fuera para cerrar
+        <!-- Contenedor centrado -->
+        <div id="contenedorImgAmpliada" class="min-h-full min-w-full flex flex-col items-center justify-center py-8">
+            <img id="imagenAmpliadaSrc" src="" onclick="event.stopPropagation(); alternarTamanoRealFoto();" class="max-h-[88vh] max-w-[94vw] w-auto h-auto object-contain rounded-lg shadow-2xl border border-slate-700 cursor-zoom-in transition-all" title="Clic en la imagen para alternar tamaño">
+            <p id="lblInfoZoomFoto" class="text-slate-300 text-xs mt-3 bg-black/70 px-3.5 py-1.5 rounded-full sticky bottom-4 text-center">
+                <i class="fa-solid fa-magnifying-glass-plus mr-1 text-teal-400"></i> Vista ampliada • Clic en la imagen para ver tamaño original (100%) o fuera para cerrar
             </p>
         </div>
     </div>
@@ -2350,7 +2350,7 @@
 
                 html += `
                     <div class="h-full bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between group">
-                        <div class="relative h-28 sm:h-36 bg-slate-100 overflow-hidden cursor-pointer shrink-0" onclick="verDetalleProducto('${escaparAtributoJs(prodId)}')" title="${tieneVarias ? 'Desliza hacia los lados para ver más fotos o toca para ver detalles' : 'Ver detalles y fotos'}">
+                        <div class="relative h-36 sm:h-44 bg-slate-100 overflow-hidden cursor-pointer shrink-0" onclick="verDetalleProducto('${escaparAtributoJs(prodId)}')" title="${tieneVarias ? 'Desliza hacia los lados para ver más fotos o toca para ver detalles' : 'Ver detalles y fotos'}">
                             <div id="track_${escaparHtml(prodId)}" onscroll="actualizarDotsTarjeta('${escaparAtributoJs(prodId)}', ${fotos.length})" class="carousel-snap w-full h-full">
                                 ${slidesHtml}
                             </div>
@@ -2438,7 +2438,7 @@
                     img.src = e.target.result;
                     img.onload = function() {
                         const canvas = document.createElement("canvas");
-                        const MAX_WIDTH = 300;
+                        const MAX_WIDTH = 1600;
                         const scaleSize = MAX_WIDTH / img.width;
                         canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
                         canvas.height = img.height * (scaleSize > 1 ? 1 : scaleSize);
@@ -2446,7 +2446,7 @@
                         const ctx = canvas.getContext("2d");
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                        const dataUrl = canvas.toDataURL("image/jpeg", 0.5);
+                        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
                         imagenesTempBase64.push(dataUrl);
 
                         previewContainer.innerHTML += `<img src="${dataUrl}" class="w-12 h-12 object-cover rounded border cursor-pointer hover:opacity-80" onclick="ampliarFoto('${dataUrl}')" title="Clic para ampliar">`;
@@ -2529,7 +2529,10 @@
                 : '<span class="text-teal-800 font-extrabold bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded">¡Envío Gratis a Domicilio!</span>';
             const wpCol = col ? col.whatsapp : "526530000000";
             const permiteWp = col ? col.whatsappActivo !== false : true;
-            const costoEnvio = p.envio ? `${escaparHtml(p.envio)} MXN` : 'A consultar';
+            const envioLimpio = String(p.envio ?? "").trim();
+            const filaCostoEnvioHtml = envioLimpio
+                ? `<p><strong>Costo de Envío:</strong> <span class="text-teal-800 font-bold">${escaparHtml(envioLimpio)} MXN</span></p>`
+                : '';
 
             const paginaActiva = Boolean(col && col.paginaActiva && col.paginaUrl);
             const paginaUrlNormalizada = paginaActiva ? normalizarUrlExterna(col.paginaUrl) : "";
@@ -2548,7 +2551,20 @@
 
             let fotosHtml = '';
             if (p.fotos && p.fotos.length > 0) {
-                fotosHtml = `<div class="grid grid-cols-3 gap-2 mb-3">` + p.fotos.map(f => `<div class="relative group cursor-pointer" onclick="ampliarFoto('${escaparAtributoJs(f)}')"><img src="${escaparHtml(f)}" class="w-full h-24 object-cover rounded-xl border border-slate-200 group-hover:opacity-90 transition"><div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-xl transition text-white text-xs"><i class="fa-solid fa-magnifying-glass-plus"></i></div></div>`).join('') + `</div>`;
+                const fotoPrincipal = p.fotos[0];
+                const miniaturasHtml = p.fotos.length > 1
+                    ? `<div class="flex justify-center gap-2 mt-2">` + p.fotos.map((f, i) => `<img src="${escaparHtml(f)}" onclick="seleccionarFotoDetalle('${escaparAtributoJs(f)}', this)" class="thumb-detalle w-14 h-14 object-cover rounded-lg border-2 ${i === 0 ? 'border-teal-600' : 'border-slate-200 opacity-75'} cursor-pointer hover:opacity-100 transition" title="Ver esta foto">`).join('') + `</div>`
+                    : '';
+                fotosHtml = `
+                    <div class="mb-3">
+                        <div id="contenedorFotoPrincipalDetalle" class="relative bg-slate-100 rounded-xl border border-slate-200 overflow-hidden group cursor-pointer" onclick="ampliarFoto(document.getElementById('imgPrincipalDetalle').src)" title="Toca para ampliar en pantalla completa">
+                            <img id="imgPrincipalDetalle" src="${escaparHtml(fotoPrincipal)}" class="w-full h-64 sm:h-80 object-contain mx-auto transition duration-200">
+                            <span class="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] px-2.5 py-1 rounded-full font-semibold flex items-center gap-1 shadow">
+                                <i class="fa-solid fa-magnifying-glass-plus text-teal-300"></i> Ampliar foto
+                            </span>
+                        </div>
+                        ${miniaturasHtml}
+                    </div>`;
             }
 
             let botonPaginaHtml = '';
@@ -2596,7 +2612,7 @@
                 ${fotosHtml}
                 <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl mb-3 text-xs space-y-1.5">
                     <p><strong>Descripción:</strong> ${escaparHtml(p.descripcion || 'Sin descripción')}</p>
-                    <p><strong>Costo de Envío:</strong> <span class="text-teal-800 font-bold">${costoEnvio}</span></p>
+                    ${filaCostoEnvioHtml}
                     <p><strong>Vendedor:</strong> <span class="text-[#0B2A4A] font-bold">${escaparHtml(nombreCol)}</span></p>
                     <p><strong>Ubicación / Envío:</strong> <span class="text-slate-700 font-medium">${direccionCol}</span></p>
                     <p><strong>Fecha de publicación:</strong> <span class="text-slate-500">${escaparHtml(p.fechaActiva || 'N/A')}</span></p>
@@ -2613,21 +2629,39 @@
             document.getElementById("modalDetalle").classList.remove("hidden");
         }
 
+        function seleccionarFotoDetalle(url, thumbElem) {
+            const imgPrincipal = document.getElementById("imgPrincipalDetalle");
+            if (imgPrincipal) imgPrincipal.src = url;
+            document.querySelectorAll(".thumb-detalle").forEach(el => {
+                el.classList.remove("border-teal-600");
+                el.classList.add("border-slate-200", "opacity-75");
+            });
+            if (thumbElem) {
+                thumbElem.classList.remove("border-slate-200", "opacity-75");
+                thumbElem.classList.add("border-teal-600");
+            }
+        }
+
         function cerrarModalDetalle() {
             document.getElementById("modalDetalle").classList.add("hidden");
             detalleActualWpInfo = null;
         }
 
-        let fotoEnTamanoReal = true;
+        let fotoEnTamanoReal = false;
 
         function ampliarFoto(url) {
             const img = document.getElementById("imagenAmpliadaSrc");
             const modal = document.getElementById("modalAmpliarFoto");
+            fotoEnTamanoReal = false;
+
+            img.onload = function () {
+                aplicarModoZoomFoto();
+                modal.scrollTop = 0;
+                modal.scrollLeft = 0;
+            };
+
             img.src = url;
-            fotoEnTamanoReal = true;
             aplicarModoZoomFoto();
-            modal.scrollTop = 0;
-            modal.scrollLeft = 0;
             modal.classList.remove("hidden");
         }
 
@@ -2641,14 +2675,27 @@
             const btn = document.getElementById("btnToggleZoomFoto");
             const lbl = document.getElementById("lblInfoZoomFoto");
 
+            const anchoReal = img.naturalWidth || 0;
+            const altoReal = img.naturalHeight || 0;
+            const esMasChicaQuePantalla = anchoReal > 0 && anchoReal < window.innerWidth * 0.85 && altoReal < window.innerHeight * 0.85;
+
             if (fotoEnTamanoReal) {
-                img.className = "max-w-none max-h-none w-auto h-auto rounded-lg shadow-2xl border border-slate-700 cursor-zoom-out";
-                if (btn) btn.innerHTML = '<i class="fa-solid fa-compress"></i> Ajustar a pantalla';
-                if (lbl) lbl.innerHTML = '<i class="fa-solid fa-up-right-and-down-left-from-center mr-1 text-teal-400"></i> Mostrando a tamaño real (100%) • Desliza para recorrer o clic fuera para cerrar';
+                img.style.width = anchoReal ? `${anchoReal}px` : "auto";
+                img.style.height = altoReal ? `${altoReal}px` : "auto";
+                img.className = "max-w-none max-h-none rounded-lg shadow-2xl border border-slate-700 cursor-zoom-out";
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-expand"></i> Ajustar a pantalla completa';
+                if (lbl) lbl.innerHTML = `<i class="fa-solid fa-up-right-and-down-left-from-center mr-1 text-teal-400"></i> Tamaño original 100% (${anchoReal}×${altoReal} px) • Desliza para recorrer o clic fuera para cerrar`;
             } else {
-                img.className = "max-h-[85vh] max-w-[92vw] w-auto h-auto object-contain rounded-lg shadow-2xl border border-slate-700 cursor-zoom-in";
-                if (btn) btn.innerHTML = '<i class="fa-solid fa-expand"></i> Ver tamaño real (100%)';
-                if (lbl) lbl.innerHTML = '<i class="fa-solid fa-magnifying-glass-plus mr-1 text-teal-400"></i> Ajustada a pantalla • Clic en la imagen para ver tamaño real';
+                if (esMasChicaQuePantalla) {
+                    img.style.width = "min(88vw, 88vh)";
+                    img.style.height = "auto";
+                } else {
+                    img.style.width = "auto";
+                    img.style.height = "auto";
+                }
+                img.className = "max-h-[88vh] max-w-[94vw] object-contain rounded-lg shadow-2xl border border-slate-700 cursor-zoom-in";
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-compress"></i> Tamaño original (100%)';
+                if (lbl) lbl.innerHTML = '<i class="fa-solid fa-magnifying-glass-plus mr-1 text-teal-400"></i> Vista ampliada • Clic en la imagen para ver tamaño original (100%) o fuera para cerrar';
             }
         }
 
