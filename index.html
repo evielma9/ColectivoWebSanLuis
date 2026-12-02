@@ -1182,12 +1182,24 @@
         </div>
     </div>
 
-    <!-- MODAL AMPLIAR FOTO (PANTALLA COMPLETA MEJORADO) -->
-    <div id="modalAmpliarFoto" class="fixed inset-0 bg-slate-950/90 hidden z-50 flex items-center justify-center p-3" onclick="cerrarAmpliarFoto()">
-        <div class="relative max-w-5xl w-full text-center flex flex-col items-center justify-center h-full">
-            <button onclick="cerrarAmpliarFoto()" class="absolute top-4 right-4 text-white text-3xl font-bold bg-black/50 w-10 h-10 rounded-full flex items-center justify-center hover:bg-black transition"><i class="fa-solid fa-xmark"></i></button>
-            <img id="imagenAmpliadaSrc" src="" class="max-h-[85vh] max-w-[90vw] rounded-lg shadow-2xl object-contain border border-slate-700">
-            <p class="text-slate-300 text-xs mt-3 bg-black/60 px-3 py-1 rounded-full"><i class="fa-solid fa-magnifying-glass-plus mr-1 text-teal-400"></i> Clic en cualquier parte para cerrar</p>
+    <!-- MODAL AMPLIAR FOTO (TAMAÑO REAL Y AJUSTABLE) -->
+    <div id="modalAmpliarFoto" class="fixed inset-0 bg-slate-950/95 hidden z-50 overflow-auto p-4" onclick="cerrarAmpliarFoto()">
+        <!-- Barra superior fija con controles -->
+        <div class="fixed top-4 right-4 z-50 flex items-center gap-2" onclick="event.stopPropagation()">
+            <button type="button" id="btnToggleZoomFoto" onclick="alternarTamanoRealFoto()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-compress"></i> Ajustar a pantalla
+            </button>
+            <button type="button" onclick="cerrarAmpliarFoto()" class="text-white text-xl font-bold bg-black/70 hover:bg-black w-10 h-10 rounded-full flex items-center justify-center transition shadow-lg" title="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Contenedor centrado que permite scroll horizontal y vertical cuando la imagen es grande -->
+        <div class="min-h-full min-w-full flex flex-col items-center justify-center py-10">
+            <img id="imagenAmpliadaSrc" src="" onclick="event.stopPropagation(); alternarTamanoRealFoto();" class="max-w-none max-h-none w-auto h-auto rounded-lg shadow-2xl border border-slate-700 cursor-zoom-out" title="Clic en la imagen para alternar tamaño">
+            <p id="lblInfoZoomFoto" class="text-slate-300 text-xs mt-3 bg-black/70 px-3.5 py-1.5 rounded-full sticky bottom-4">
+                <i class="fa-solid fa-up-right-and-down-left-from-center mr-1 text-teal-400"></i> Mostrando a tamaño real (100%) • Desliza para recorrer o clic fuera para cerrar
+            </p>
         </div>
     </div>
 
@@ -2453,7 +2465,7 @@
                 img.src = e.target.result;
                 img.onload = function() {
                     const canvas = document.createElement("canvas");
-                    const MAX_WIDTH = 800;
+                    const MAX_WIDTH = 1400;
                     const scaleSize = MAX_WIDTH / img.width;
                     canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
                     canvas.height = img.height * (scaleSize > 1 ? 1 : scaleSize);
@@ -2606,10 +2618,40 @@
             detalleActualWpInfo = null;
         }
 
+        let fotoEnTamanoReal = true;
+
         function ampliarFoto(url) {
-            document.getElementById("imagenAmpliadaSrc").src = url;
-            document.getElementById("modalAmpliarFoto").classList.remove("hidden");
+            const img = document.getElementById("imagenAmpliadaSrc");
+            const modal = document.getElementById("modalAmpliarFoto");
+            img.src = url;
+            fotoEnTamanoReal = true;
+            aplicarModoZoomFoto();
+            modal.scrollTop = 0;
+            modal.scrollLeft = 0;
+            modal.classList.remove("hidden");
         }
+
+        function alternarTamanoRealFoto() {
+            fotoEnTamanoReal = !fotoEnTamanoReal;
+            aplicarModoZoomFoto();
+        }
+
+        function aplicarModoZoomFoto() {
+            const img = document.getElementById("imagenAmpliadaSrc");
+            const btn = document.getElementById("btnToggleZoomFoto");
+            const lbl = document.getElementById("lblInfoZoomFoto");
+
+            if (fotoEnTamanoReal) {
+                img.className = "max-w-none max-h-none w-auto h-auto rounded-lg shadow-2xl border border-slate-700 cursor-zoom-out";
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-compress"></i> Ajustar a pantalla';
+                if (lbl) lbl.innerHTML = '<i class="fa-solid fa-up-right-and-down-left-from-center mr-1 text-teal-400"></i> Mostrando a tamaño real (100%) • Desliza para recorrer o clic fuera para cerrar';
+            } else {
+                img.className = "max-h-[85vh] max-w-[92vw] w-auto h-auto object-contain rounded-lg shadow-2xl border border-slate-700 cursor-zoom-in";
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-expand"></i> Ver tamaño real (100%)';
+                if (lbl) lbl.innerHTML = '<i class="fa-solid fa-magnifying-glass-plus mr-1 text-teal-400"></i> Ajustada a pantalla • Clic en la imagen para ver tamaño real';
+            }
+        }
+
         function cerrarAmpliarFoto() {
             document.getElementById("modalAmpliarFoto").classList.add("hidden");
         }
