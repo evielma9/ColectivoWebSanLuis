@@ -399,6 +399,10 @@
                         <input type="tel" id="altaCelular" required placeholder="Ej. 6531234567" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
                     </div>
                     <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Correo electrónico (para acceso y recuperación de contraseña)</label>
+                        <input type="email" id="altaEmail" required placeholder="Ej. micorreo@gmail.com" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
+                    </div>
+                    <div>
                         <label class="block font-semibold text-slate-700 mb-1">Nombre de persona o negocio</label>
                         <input type="text" id="altaNombreNegocio" required placeholder="Ej. Boutique San Luis / Autolavado Express" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
                     </div>
@@ -457,17 +461,50 @@
                 <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>Aviso:</strong> Tu cuenta requiere atención administrativa.
             </div>
 
-            <form id="formLoginColectivo" onsubmit="loginColectivo(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario</label>
-                    <input type="text" id="loginUser" required class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
+            <div id="vistaLoginColectivoPrincipal">
+                <form id="formLoginColectivo" onsubmit="loginColectivo(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario o Correo</label>
+                        <input type="text" id="loginUser" required placeholder="Ej. minegocio o correo@ejemplo.com" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+                        <input type="password" id="loginPass" required class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-[#0B2A4A] hover:bg-slate-800 text-white py-2.5 rounded-lg text-sm font-semibold shadow transition">Entrar al Panel</button>
+                </form>
+
+                <div class="mt-3 pt-3 border-t border-slate-200 text-center">
+                    <button type="button" onclick="mostrarVistaResetPasswordColectivo()" class="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-key"></i> ¿Olvidaste tu contraseña? Restablecer por correo
+                    </button>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
-                    <input type="password" id="loginPass" required class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
+            </div>
+
+            <!-- VISTA RESTABLECER CONTRASEÑA NEGOCIOS -->
+            <div id="vistaResetPasswordColectivo" class="hidden space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h4 class="text-xs sm:text-sm font-bold text-[#0B2A4A] flex items-center gap-1.5">
+                        <i class="fa-solid fa-envelope-circle-check text-teal-600"></i> Restablecer Contraseña
+                    </h4>
+                    <button type="button" onclick="volverVistaLoginColectivo()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Volver
+                    </button>
                 </div>
-                <button type="submit" class="w-full bg-[#0B2A4A] hover:bg-slate-800 text-white py-2.5 rounded-lg text-sm font-semibold shadow transition">Entrar al Panel</button>
-            </form>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Ingresa tu <strong>usuario</strong> asignado y enviaremos un enlace de restablecimiento de contraseña al correo registrado en tu cuenta.
+                </p>
+                <form id="formResetPasswordColectivo" onsubmit="solicitarResetPasswordColectivo(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario del Negocio</label>
+                        <input type="text" id="resetUserInput" required placeholder="Ej. minegocio" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none">
+                    </div>
+                    <button type="submit" id="btnEnviarResetPassword" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2.5 rounded-lg text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar enlace de recuperación
+                    </button>
+                </form>
+                <div id="mensajeResultadoResetPassword" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+            </div>
         </div>
     </div>
 
@@ -687,6 +724,13 @@
                     <div class="flex items-center gap-2 w-full sm:w-auto">
                         <input type="text" id="nuevoWpInput" placeholder="Ej. 526531234567" class="p-1.5 border border-slate-200 rounded-lg text-xs flex-1 sm:w-36 bg-slate-50 focus:bg-white outline-none">
                         <button onclick="actualizarWhatsAppColectivo()" class="bg-[#0B2A4A] text-white px-3 py-1.5 rounded-lg hover:bg-slate-800 font-semibold">Guardar</button>
+                    </div>
+                </div>
+
+                <div class="pb-3 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <span class="font-bold text-slate-700 block"><i class="fa-solid fa-envelope text-teal-600 mr-1"></i> Correo de recuperación registrado:</span>
+                        <span id="lblEmailRecuperacionColectivo" class="text-[11px] font-mono text-slate-600">No registrado</span>
                     </div>
                 </div>
 
@@ -1177,6 +1221,10 @@
                         <label class="block font-semibold text-slate-700 mb-1">Contraseña (mín. 6 caracteres)</label>
                         <input type="text" id="nuevoColPass" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full p-2 border rounded-lg outline-none">
                     </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Correo electrónico (Firebase Auth / Reset Password)</label>
+                    <input type="email" id="nuevoColEmail" required placeholder="Ej. propietario@gmail.com" class="w-full p-2 border rounded-lg outline-none">
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">WhatsApp (10 dígitos con código país)</label>
@@ -2114,14 +2162,21 @@
         async function enviarSolicitudAltaWhatsApp(e) {
             e.preventDefault();
             const celular = document.getElementById("altaCelular").value.trim();
+            const email = document.getElementById("altaEmail").value.trim().toLowerCase();
             const nombreNegocio = document.getElementById("altaNombreNegocio").value.trim();
             const modalidad = document.getElementById("altaModalidadDeseada").value;
             const tipoSeleccionado = document.getElementById("altaTipoNegocio").value;
             const nuevaCategoriaInput = document.getElementById("altaNuevaCategoriaInput").value.trim();
             const productosVende = document.getElementById("altaProductosVende").value.trim();
 
-            if (!celular || !nombreNegocio || !productosVende) {
-                alert("Por favor completa todos los campos para solicitar tu alta.");
+            if (!celular || !email || !nombreNegocio || !productosVende) {
+                alert("Por favor completa todos los campos (incluyendo tu correo electrónico) para solicitar tu alta.");
+                return;
+            }
+
+            const emailValidoRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailValidoRegex.test(email)) {
+                alert("Por favor ingresa un correo electrónico válido.");
                 return;
             }
 
@@ -2140,6 +2195,7 @@
 
             const nuevaSolicitud = {
                 celular,
+                email,
                 nombreNegocio,
                 modalidad,
                 tipoNegocioSolicitado: categoriaSolicitada,
@@ -2168,6 +2224,7 @@
 • *Nombre / Negocio:* ${nombreNegocio}
 • *Categoría Negocio:* ${etiquetaCat}
 • *Celular:* ${celular}
+• *Correo:* ${email}
 • *Modalidad:* ${modalidad}
 • *Productos/Servicios:* ${productosVende}`;
 
@@ -2776,25 +2833,141 @@
             document.getElementById("modalAmpliarFoto").classList.add("hidden");
         }
 
+        function enmascararEmail(email) {
+            const limpio = String(email || "").trim();
+            const partes = limpio.split("@");
+            if (partes.length !== 2) return limpio;
+            const [usuario, dominio] = partes;
+            if (usuario.length <= 2) {
+                return `${usuario[0] || "*"}***@${dominio}`;
+            }
+            const visiblesInicio = usuario.slice(0, 2);
+            const visiblesFin = usuario.length > 4 ? usuario.slice(-1) : "";
+            return `${visiblesInicio}***${visiblesFin}@${dominio}`;
+        }
+
+        function resolverEmailAuthDeColectivo(colectivo, usuarioIngresado) {
+            if (colectivo && colectivo.email && String(colectivo.email).includes("@")) {
+                return String(colectivo.email).trim().toLowerCase();
+            }
+            return usuarioAEmailInterno(usuarioIngresado || (colectivo && colectivo.usuario) || "");
+        }
+
+        function mostrarVistaResetPasswordColectivo() {
+            const usuarioPrellenado = (document.getElementById("loginUser")?.value || "").trim();
+            document.getElementById("formResetPasswordColectivo").reset();
+            if (usuarioPrellenado && !usuarioPrellenado.includes("@")) {
+                document.getElementById("resetUserInput").value = usuarioPrellenado;
+            }
+            const msgBox = document.getElementById("mensajeResultadoResetPassword");
+            msgBox.classList.add("hidden");
+            msgBox.innerHTML = "";
+            document.getElementById("vistaLoginColectivoPrincipal").classList.add("hidden");
+            document.getElementById("vistaResetPasswordColectivo").classList.remove("hidden");
+        }
+
+        function volverVistaLoginColectivo() {
+            document.getElementById("vistaResetPasswordColectivo").classList.add("hidden");
+            document.getElementById("vistaLoginColectivoPrincipal").classList.remove("hidden");
+        }
+
+        async function solicitarResetPasswordColectivo(e) {
+            e.preventDefault();
+            const entrada = document.getElementById("resetUserInput").value.trim();
+            const msgBox = document.getElementById("mensajeResultadoResetPassword");
+            const btn = document.getElementById("btnEnviarResetPassword");
+
+            if (!entrada) {
+                alert("Por favor ingresa tu usuario.");
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Buscando cuenta...';
+            }
+
+            try {
+                if (!catGlobal || catGlobal.length === 0) {
+                    const snap = await db.ref("colectivos").once("value");
+                    const obj = snap.val() || {};
+                    catGlobal = Object.keys(obj).map(id => ({ id, ...obj[id] }));
+                }
+
+                const entradaLower = entrada.toLowerCase();
+                const colectivo = catGlobal.find(c =>
+                    (c.usuario || "").trim().toLowerCase() === entradaLower ||
+                    (c.email || "").trim().toLowerCase() === entradaLower
+                );
+
+                if (!colectivo) {
+                    msgBox.className = "rounded-xl p-3 text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-800";
+                    msgBox.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> No encontramos ningún negocio registrado con el usuario <strong>${escaparHtml(entrada)}</strong>. Verifica que esté bien escrito.`;
+                    msgBox.classList.remove("hidden");
+                    return;
+                }
+
+                const correoDestino = (colectivo.email || "").trim().toLowerCase();
+                if (!correoDestino || !correoDestino.includes("@") || correoDestino.endsWith(`@${DOMINIO_INTERNO_NEGOCIOS}`)) {
+                    msgBox.className = "rounded-xl p-3 text-xs leading-relaxed bg-amber-50 border border-amber-200 text-amber-900";
+                    msgBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Esta cuenta aún no tiene un correo electrónico personal vinculado para recuperación automática. Por favor contacta al <strong>Administrador</strong> para que actualice tu correo o restablezca tu clave.`;
+                    msgBox.classList.remove("hidden");
+                    return;
+                }
+
+                await auth.sendPasswordResetEmail(correoDestino);
+
+                const correoEnmascarado = enmascararEmail(correoDestino);
+                msgBox.className = "rounded-xl p-3 text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1";
+                msgBox.innerHTML = `
+                    <p class="font-bold text-emerald-950 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i> ¡Enlace de recuperación enviado!
+                    </p>
+                    <p>Se envió un correo para restablecer la contraseña de <strong>${escaparHtml(colectivo.nombre)}</strong> a la dirección:</p>
+                    <p class="font-mono font-bold text-[#0B2A4A] bg-white border border-emerald-200 px-2.5 py-1 rounded-lg inline-block">${escaparHtml(correoEnmascarado)}</p>
+                    <p class="text-[11px] text-emerald-800 pt-0.5">Revisa tu bandeja de entrada y también tu carpeta de <strong>Spam / Correo no deseado</strong>.</p>
+                `;
+                msgBox.classList.remove("hidden");
+            } catch (err) {
+                msgBox.className = "rounded-xl p-3 text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-800";
+                msgBox.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> ${escaparHtml(traducirErrorFirebaseAuth(err))}`;
+                msgBox.classList.remove("hidden");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar enlace de recuperación';
+                }
+            }
+        }
+
         function abrirModalColectivo() {
             document.getElementById("alertaVencido").classList.add("hidden");
             document.getElementById("formLoginColectivo").reset();
+            volverVistaLoginColectivo();
             document.getElementById("modalColectivo").classList.remove("hidden");
         }
         function cerrarModalColectivo() {
             document.getElementById("modalColectivo").classList.add("hidden");
+            volverVistaLoginColectivo();
         }
 
         async function loginColectivo(e) {
             e.preventDefault();
             const u = document.getElementById("loginUser").value.trim();
             const p = document.getElementById("loginPass").value;
-            const emailAuth = usuarioAEmailInterno(u);
 
-            if (!emailAuth || !p) {
+            if (!u || !p) {
                 alert("Ingresa tu usuario y contraseña.");
                 return;
             }
+
+            const uLower = u.toLowerCase();
+            const colectivoBuscado = catGlobal.find(c =>
+                (c.usuario || "").trim().toLowerCase() === uLower ||
+                (c.email || "").trim().toLowerCase() === uLower
+            );
+
+            const emailAuth = resolverEmailAuthDeColectivo(colectivoBuscado, u);
 
             const btnSubmit = e.target.querySelector('button[type="submit"]');
             const textoOriginal = btnSubmit ? btnSubmit.innerText : "Entrar al Panel";
@@ -2804,7 +2977,17 @@
             }
 
             try {
-                const cred = await auth.signInWithEmailAndPassword(emailAuth, p);
+                let cred;
+                try {
+                    cred = await auth.signInWithEmailAndPassword(emailAuth, p);
+                } catch (errPrimerIntento) {
+                    const fallbackEmail = usuarioAEmailInterno(u);
+                    if (fallbackEmail !== emailAuth && !u.includes("@")) {
+                        cred = await auth.signInWithEmailAndPassword(fallbackEmail, p);
+                    } else {
+                        throw errPrimerIntento;
+                    }
+                }
                 const uid = cred.user.uid;
 
                 let colectivo = catGlobal.find(c => c.authUid === uid);
@@ -2908,6 +3091,12 @@
 
             document.getElementById("nuevoPassColectivoInput").value = "";
             document.getElementById("lblCodigoUnicoPanel").innerText = colectivo.codigoCorto || 'CL-00';
+            const lblEmailRec = document.getElementById("lblEmailRecuperacionColectivo");
+            if (lblEmailRec) {
+                lblEmailRec.innerText = (colectivo.email && !colectivo.email.endsWith(`@${DOMINIO_INTERNO_NEGOCIOS}`))
+                    ? colectivo.email
+                    : "Sin correo personal vinculado (contacta al Admin)";
+            }
 
             const busquedasPermitidas = Boolean(colectivo.tarifaBusquedasActiva);
             document.getElementById("avisoTarifaBusquedasPanel").classList.toggle("hidden", busquedasPermitidas);
@@ -3367,6 +3556,11 @@
             }
             try {
                 await user.updatePassword(nuevoPass);
+                if (colectivoActualId) {
+                    await db.ref(`colectivos/${colectivoActualId}/password`).set(nuevoPass);
+                    const col = catGlobal.find(c => c.id === colectivoActualId);
+                    if (col) col.password = nuevoPass;
+                }
                 alert("Contraseña actualizada correctamente en Firebase Authentication.");
                 document.getElementById("nuevoPassColectivoInput").value = "";
             } catch (err) {
@@ -3956,6 +4150,7 @@
                                 <p class="text-[11px] text-slate-500 mt-0.5">
                                     <i class="fa-regular fa-clock text-amber-600 mr-1"></i><strong>${escaparHtml(fechaHoraMostrar)}</strong>
                                     · <i class="fa-brands fa-whatsapp text-teal-600 mr-0.5"></i><strong>${escaparHtml(sol.celular || '')}</strong>
+                                    ${sol.email ? `· <i class="fa-solid fa-envelope text-sky-600 mr-0.5"></i><strong>${escaparHtml(sol.email)}</strong>` : ''}
                                     · <strong>${escaparHtml(sol.modalidad || 'Catálogo')}</strong>
                                 </p>
                             </div>
@@ -3975,7 +4170,7 @@
                             <strong class="text-slate-800">Productos / Servicios:</strong> ${escaparHtml(sol.productosVende || '')}
                         </p>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-slate-50/80 p-2.5 rounded-lg">
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-slate-50/80 p-2.5 rounded-lg">
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Categoría</label>
                                 <select id="solCat_${escaparHtml(sol.id)}" class="w-full p-1.5 border border-slate-200 rounded bg-white text-[11px] font-semibold outline-none">
@@ -3988,6 +4183,10 @@
                                     <option value="catalogo" ${planSugerido === 'catalogo' ? 'selected' : ''}>Catálogo Completo</option>
                                     <option value="solo_promociones" ${planSugerido === 'solo_promociones' ? 'selected' : ''}>Solo Promos (Máx 2)</option>
                                 </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Correo Firebase Auth</label>
+                                <input type="email" id="solEmail_${escaparHtml(sol.id)}" value="${escaparHtml(sol.email || '')}" placeholder="correo@ejemplo.com" class="w-full p-1.5 border border-slate-200 rounded bg-white text-[11px] font-semibold text-sky-900 outline-none">
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Usuario Sugerido</label>
@@ -4043,9 +4242,11 @@
 
             const catSelect = document.getElementById(`solCat_${solId}`);
             const planSelect = document.getElementById(`solPlan_${solId}`);
+            const emailInput = document.getElementById(`solEmail_${solId}`);
             const userInput = document.getElementById(`solUser_${solId}`);
             const passInput = document.getElementById(`solPass_${solId}`);
 
+            const emailPersonal = (emailInput ? emailInput.value : (sol.email || "")).trim().toLowerCase();
             const usuario = (userInput ? userInput.value : "").trim();
             const password = (passInput ? passInput.value : "").trim();
             const tipoPlan = planSelect ? planSelect.value : "catalogo";
@@ -4056,9 +4257,20 @@
                 return;
             }
 
+            if (!emailPersonal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailPersonal)) {
+                alert("Por favor ingresa un correo electrónico válido para crear el usuario en Firebase Authentication.");
+                return;
+            }
+
             const existe = catGlobal.some(c => (c.usuario || "").toLowerCase() === usuario.toLowerCase());
             if (existe) {
                 alert("Ese nombre de usuario ya está en uso. Modifícalo antes de crear la cuenta.");
+                return;
+            }
+
+            const existeEmail = catGlobal.some(c => (c.email || "").toLowerCase() === emailPersonal);
+            if (existeEmail) {
+                alert("Ese correo electrónico ya está registrado en otro negocio.");
                 return;
             }
 
@@ -4074,8 +4286,7 @@
                     tipoNegocio = nuevaCat || tiposNegocioDinamicos[0] || "Colectivo";
                 }
 
-                const emailAuth = usuarioAEmailInterno(usuario);
-                const authUid = await crearUsuarioAuthSecundario(emailAuth, password);
+                const authUid = await crearUsuarioAuthSecundario(emailPersonal, password);
 
                 const colId = 'col_' + Date.now();
                 const numeroAleatorio = Math.floor(10 + Math.random() * 90);
@@ -4090,6 +4301,8 @@
                     tipoNegocio,
                     direccion: "",
                     usuario,
+                    email: emailPersonal,
+                    password,
                     authUid,
                     whatsapp: wpNormalizado || sol.celular || "",
                     whatsappActivo: true,
@@ -4107,6 +4320,7 @@
                 await db.ref(`colectivos/${colId}`).set(nuevoNegocio);
                 await db.ref(`solicitudesAlta/${solId}`).update({
                     estatus: "aprobada",
+                    email: emailPersonal,
                     usuarioSugerido: usuario,
                     passwordAsignado: password,
                     tipoNegocioAsignado: tipoNegocio,
@@ -4730,8 +4944,13 @@
                                     ${badgePagoHtml}
                                     <span class="text-[10px] font-bold ${estaActivo ? 'text-emerald-700' : 'text-rose-700'}">· ${estaActivo ? 'Activo' : 'Suspendido'}</span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-0.5">
-                                    ID: <strong>${escaparHtml(col.codigoCorto || 'N/A')}</strong> · Usuario: <strong>${escaparHtml(col.usuario)}</strong> · Día pago: <strong>${escaparHtml(col.diaPago || 15)}</strong>
+                                <p class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                                    <span>ID: <strong>${escaparHtml(col.codigoCorto || 'N/A')}</strong></span>
+                                    <span>· Usuario: <strong class="font-mono text-slate-800">${escaparHtml(col.usuario)}</strong></span>
+                                    ${col.email ? `<span>· Correo: <strong class="font-mono text-sky-800">${escaparHtml(col.email)}</strong></span>` : ''}
+                                    <span>· Password: <strong id="adminPassTxt_${escaparHtml(col.id)}" data-pass="${escaparHtml(col.password || '')}" data-visible="false" class="font-mono text-teal-800">${col.password ? '••••••••' : '<span class="text-slate-400 font-sans italic">No guardado</span>'}</strong></span>
+                                    ${col.password ? `<button type="button" onclick="toggleVerPasswordAdmin('${escaparAtributoJs(col.id)}')" class="text-slate-500 hover:text-[#0B2A4A] px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 transition" title="Mostrar / Ocultar password"><i id="adminPassIcon_${escaparHtml(col.id)}" class="fa-solid fa-eye text-[10px]"></i></button><button type="button" onclick="copiarPasswordAdmin('${escaparAtributoJs(col.id)}')" class="text-slate-500 hover:text-teal-700 px-1 py-0.5 rounded bg-slate-100 hover:bg-teal-50 transition" title="Copiar password"><i class="fa-regular fa-copy text-[10px]"></i></button>` : ''}
+                                    <span>· Día pago: <strong>${escaparHtml(col.diaPago || 15)}</strong></span>
                                 </p>
                                 <p class="text-[11px] text-slate-700 font-semibold mt-0.5">
                                     Visitas: <span class="text-[#0B2A4A]">${visitasTotal}</span> · WhatsApp: <span class="text-teal-800">${whatsappTotal}</span>
@@ -4744,6 +4963,9 @@
                                 </button>
                                 <button type="button" onclick="toggleEstadoColectivo('${escaparAtributoJs(col.id)}', ${!estaActivo})" class="px-2.5 py-1.5 ${estaActivo ? 'bg-amber-100 hover:bg-amber-200 text-amber-950' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} rounded-lg text-[10px] font-bold transition">
                                     ${estaActivo ? 'Suspender' : 'Activar'}
+                                </button>
+                                <button type="button" onclick="asignarPasswordAdmin('${escaparAtributoJs(col.id)}')" class="px-2.5 py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-900 rounded-lg text-[10px] font-bold transition inline-flex items-center gap-1" title="Guardar o cambiar contraseña visible en panel">
+                                    🔑 Clave
                                 </button>
                                 <button type="button" onclick="eliminarColectivo('${escaparAtributoJs(col.id)}')" class="w-7 h-7 flex items-center justify-center bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs transition" title="Eliminar cuenta">
                                     <i class="fa-solid fa-trash"></i>
@@ -4849,6 +5071,68 @@
             `).join('');
         }
 
+        function toggleVerPasswordAdmin(colId) {
+            const span = document.getElementById(`adminPassTxt_${colId}`);
+            const icon = document.getElementById(`adminPassIcon_${colId}`);
+            if (!span) return;
+            const pass = span.getAttribute("data-pass") || "";
+            if (!pass) return;
+            const esVisible = span.getAttribute("data-visible") === "true";
+            if (esVisible) {
+                span.textContent = "••••••••";
+                span.setAttribute("data-visible", "false");
+                if (icon) icon.className = "fa-solid fa-eye text-[10px]";
+            } else {
+                span.textContent = pass;
+                span.setAttribute("data-visible", "true");
+                if (icon) icon.className = "fa-solid fa-eye-slash text-[10px]";
+            }
+        }
+
+        function copiarPasswordAdmin(colId) {
+            const span = document.getElementById(`adminPassTxt_${colId}`);
+            if (!span) return;
+            const pass = span.getAttribute("data-pass") || "";
+            if (!pass) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(pass).then(() => {
+                    alert("Password copiado al portapapeles.");
+                }).catch(() => {
+                    prompt("Copia el password:", pass);
+                });
+            } else {
+                prompt("Copia el password:", pass);
+            }
+        }
+
+        function asignarPasswordAdmin(colId) {
+            const col = catGlobal.find(c => c.id === colId);
+            if (!col) return;
+
+            const actual = col.password || "";
+            const nuevaClave = prompt(
+                `Ingresa la contraseña para "${col.nombre}" (${col.codigoCorto || col.usuario}):\n(Mínimo 6 caracteres. Se guardará en la base de datos para que puedas consultarla)`,
+                actual
+            );
+
+            if (nuevaClave === null) return;
+
+            const claveLimpia = nuevaClave.trim();
+            if (claveLimpia.length < 6) {
+                alert("La contraseña debe tener al menos 6 caracteres.");
+                return;
+            }
+
+            db.ref(`colectivos/${colId}`).update({ password: claveLimpia }).then(() => {
+                col.password = claveLimpia;
+                renderizarAdminColectivos();
+                alert(`Contraseña guardada correctamente para "${col.nombre}".`);
+            }).catch(err => {
+                console.error("Error al guardar contraseña:", err);
+                alert("No se pudo guardar la contraseña en Firebase: " + (err.message || err));
+            });
+        }
+
         function cambiarTipoPlanColectivoAdmin(colId, nuevoPlan) {
             const textoPlan = nuevoPlan === 'solo_promociones' ? 'Solo Promoción / Anuncios (máx. 2 anuncios en portada)' : 'Catálogo Completo (hasta 30 artículos)';
             if (confirm(`¿Cambiar este negocio a "${textoPlan}"?`)) {
@@ -4900,6 +5184,7 @@
             document.getElementById("nuevoColDireccion").value = "";
             document.getElementById("nuevoColUser").value = "";
             document.getElementById("nuevoColPass").value = "";
+            document.getElementById("nuevoColEmail").value = "";
             document.getElementById("nuevoColWp").value = "";
             document.getElementById("nuevoDiaPago").value = "15";
             document.getElementById("nuevoMostrarDir").checked = true;
@@ -4917,6 +5202,7 @@
             const direccion = document.getElementById("nuevoColDireccion").value.trim();
             const usuario = document.getElementById("nuevoColUser").value.trim();
             const password = document.getElementById("nuevoColPass").value.trim();
+            const email = document.getElementById("nuevoColEmail").value.trim().toLowerCase();
             const whatsapp = document.getElementById("nuevoColWp").value.trim();
             const diaPago = parseInt(document.getElementById("nuevoDiaPago").value) || 15;
             const mostrarDireccion = document.getElementById("nuevoMostrarDir").checked;
@@ -4927,14 +5213,18 @@
                 return;
             }
 
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert("Ingresa un correo electrónico válido.");
+                return;
+            }
+
             if (password.length < 6) {
                 alert("La contraseña debe tener al menos 6 caracteres.");
                 return;
             }
 
             try {
-                const emailAuth = usuarioAEmailInterno(usuario);
-                const authUid = await crearUsuarioAuthSecundario(emailAuth, password);
+                const authUid = await crearUsuarioAuthSecundario(email, password);
 
                 const colId = 'col_' + Date.now();
                 const numeroAleatorio = Math.floor(10 + Math.random() * 90);
@@ -4948,6 +5238,8 @@
                     tipoNegocio,
                     direccion,
                     usuario,
+                    email,
+                    password,
                     authUid,
                     whatsapp,
                     whatsappActivo: true,
